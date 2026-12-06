@@ -18,7 +18,7 @@ basic plan:<br>
     2.3 Stimuli <br>
     - Each display consists of a 160 × 240-pixel rectangular pattern with randomly distributed black dots and four line segments presented against a semi-black screen<br>
     2.4 Procedure <br>
-    - Participants maintain fixation on a central green cross while two patterns are presented simultaneously for 200 ms. They indicate which pattern contains more dots using the left or right arrow key. 500–1,000 ms interval between trials and no feedback.
+    - Participants maintain fixation on a central green cross while two patterns are presented simultaneously for 200 ms. They differentiate which pattern contains more dots using the left or right arrow key. 500–1,000 ms interval between trials and no feedback. 
     2.5 Analysis
     - For each condition, calculate the proportion of trials in which participants judged the test pattern to contain more dots than the reference, then plot these proportions against the actual number of test dots for each connectedness condition
 3. Results:<br>
