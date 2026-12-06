@@ -5,9 +5,11 @@ why? will provide logged data for analysis<br>
 basic plan:<br>
 1. Introduction:<br>
     1.1 Background on dot numerosity judgment<br>
-    1.2 Background on connectedness as a confounding variable<br>
-    1.3 Research question<br>
-    1.4 Hypothesis<br>
+    - Dot numerosity judgment is the ability to estimate/compare number of dots in a visual display without counting them. <br>
+    1.2 Main idea of the paper<br>
+    - The paper was about if connecting pairs of dots with lines reduces perceived numerosity or not (two connected dots perceived as one object) <br>
+    1.3 Hypothesis<br>
+    - Connecting pairs of dots will lead to an underestimation of their actual numerosity, and it is expected to increase with the number of connected pairs<br>
 2. Methods:<br>
     2.1 Design of the experiment<br>
     2.2 Participants<br>
