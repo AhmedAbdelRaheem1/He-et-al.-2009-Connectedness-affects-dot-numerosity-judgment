@@ -69,6 +69,9 @@ def draw_pattern(canvas, center_x, n, connected):
             )
             if 30 <= distance <= 60:
                 pairs.append((i, j))
+                
+    # fix: randomizing each pair's positions before connection
+    random.shuffle(pairs)
 
     # then, connecting these pairs
     used_dots = []
