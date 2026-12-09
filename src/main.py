@@ -122,7 +122,7 @@ def draw_pattern(canvas, center_x, n, connected):
 
 
 # experimental trial: show fixation cross and dots patterns, then ask the participant and save results
-def run_trial(number, connected, block):
+def run_trial(n, connected, block):
     canvas = stimuli.Canvas(
         size=(SCREEN_WIDTH, SCREEN_HEIGHT),
         colour=BLACK
@@ -132,9 +132,9 @@ def run_trial(number, connected, block):
     reference_side = random.choice(["left", "right"])
     if reference_side == "left":
         draw_pattern(canvas, -220, 12, 0)
-        draw_pattern(canvas, 220, number, connected)
+        draw_pattern(canvas, 220, n, connected)
     else:
-        draw_pattern(canvas, -220, number, connected)
+        draw_pattern(canvas, -220, n, connected)
         draw_pattern(canvas, 220, 12, 0)
 
 
@@ -159,11 +159,11 @@ def run_trial(number, connected, block):
     else:
         answer = "right"
 
-    if number > 12:
+    if n > 12:
         correct_side = (
             "left" if reference_side == "right" else "right"
         )
-    elif number < 12:
+    elif n < 12:
         correct_side = reference_side
     else:
         correct_side = "equal"
@@ -171,7 +171,7 @@ def run_trial(number, connected, block):
     correct = answer == correct_side
     exp.data.add([
         block,
-        number,
+        n,
         connected,
         reference_side,
         answer,
@@ -187,3 +187,26 @@ for i in range(30):
     n = random.choice([9, 15])
     run_trial(n, 0, "practice")
 
+
+# experiment main loop
+for block in range(1, 6):
+    conditions = []
+    for connected in range(3):
+        for n in range(9, 16):
+            for repetition in range(80):
+                conditions.append((n, connected))
+    random.shuffle(conditions)
+
+    for condition in conditions:
+        n = condition[0]
+        connected = condition[1]
+        run_trial(n, connected, block)
+
+
+# done
+stimuli.TextScreen(
+    "Experiment finished",
+    "Thank you for participating."
+).present()
+misc.clock.sleep(3000)
+control.end()
