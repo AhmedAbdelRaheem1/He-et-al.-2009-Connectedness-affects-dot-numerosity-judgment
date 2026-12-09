@@ -180,3 +180,10 @@ def run_trial(number, connected, block):
     ])
 
     misc.clock.sleep(random.randint(500, 1000))
+
+
+# practice: 30 trials with 9 or 15 dots, unconnected
+for i in range(30):
+    n = random.choice([9, 15])
+    run_trial(n, 0, "practice")
+
