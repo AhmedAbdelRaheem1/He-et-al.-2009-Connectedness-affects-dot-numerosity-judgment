@@ -1,20 +1,17 @@
-from expyriment import design, control, stimuli, misc
+from expyriment import design, control, stimuli
 import random
 import math
 from config import *
 
 
 # initializing an experiment (windowed + no blocking OpenGL to prevent macOS freezes)
-control.defaults.window_mode = True
+control.defaults.window_mode = WINDOW_MODE
 control.defaults.window_size = (SCREEN_WIDTH, SCREEN_HEIGHT)
-control.defaults.opengl = 0
-control.defaults.initialise_delay = 0
+control.defaults.opengl = OPENGL_MODE
+control.defaults.initialise_delay = INIT_DELAY
 
-exp = design.Experiment(name="Connectedness Experiment")
-exp.add_data_variable_names([
-    "block", "n", "connected", "reference_side",
-    "answer", "correct", "chose_test", "reaction_time"
-])
+exp = design.Experiment(name=EXPERIMENT_NAME)
+exp.add_data_variable_names(DATA_COLUMNS)
 control.initialize(exp)
 control.start()
 
@@ -26,21 +23,21 @@ def create_dots(n):
     tries = 0
     while len(dots) < n:
         tries = tries + 1
-        # restart if dots packed badly 
-        if tries > 500:
+        # restart if dots packed badly
+        if tries > MAX_DOT_TRIES:
             dots = []
             tries = 0
 
         # randomizing dots positions
-        x = random.randint(-70, 70)
-        y = random.randint(-110, 110)
+        x = random.randint(-DOT_X_LIMIT, DOT_X_LIMIT)
+        y = random.randint(-DOT_Y_LIMIT, DOT_Y_LIMIT)
         valid = True
         for dot in dots:
             distance = math.sqrt(
                 (x - dot[0]) ** 2 +
                 (y - dot[1]) ** 2
             )
-            if distance < 42:
+            if distance < MIN_DOT_DISTANCE:
                 valid = False
 
         if valid:
@@ -56,7 +53,7 @@ def draw_pattern(canvas, center_x, n, connected):
 
     # drawing background
     background = stimuli.Rectangle(
-        size=(160, 240),
+        size=(PANEL_WIDTH, PANEL_HEIGHT),
         position=(center_x, 0),
         colour=GRAY,
         line_width=0
@@ -67,12 +64,11 @@ def draw_pattern(canvas, center_x, n, connected):
     for dot in dots:
 
         circle = stimuli.Circle(
-            radius=6,
+            radius=DOT_RADIUS,
             position=(center_x + dot[0], dot[1]),
             colour=BLACK
         )
         circle.plot(canvas)
-
 
     # connecting dots and drawing free lines:
     # first, finding pairs of dots that can be connected
@@ -83,7 +79,7 @@ def draw_pattern(canvas, center_x, n, connected):
                 (dots[i][0] - dots[j][0]) ** 2 +
                 (dots[i][1] - dots[j][1]) ** 2
             )
-            if 30 <= distance <= 60:
+            if MIN_LINE_LENGTH <= distance <= MAX_LINE_LENGTH:
                 pairs.append((i, j))
 
     # fix: randomizing each pair's positions before connection
@@ -107,7 +103,7 @@ def draw_pattern(canvas, center_x, n, connected):
                     center_x + dots[j][0],
                     dots[j][1]
                 ),
-                line_width=2,
+                line_width=LINE_WIDTH,
                 colour=BLACK
             )
 
@@ -116,13 +112,13 @@ def draw_pattern(canvas, center_x, n, connected):
             used_dots.append(j)
 
     # finally, draw the free lines, the ones not connected to any dots
-    free_lines = 4 - connected
+    free_lines = TOTAL_LINES - connected
     for i in range(free_lines):
-        x1 = random.randint(-60, 60)
-        y1 = random.randint(-100, 100)
+        x1 = random.randint(-FREE_LINE_X_LIMIT, FREE_LINE_X_LIMIT)
+        y1 = random.randint(-FREE_LINE_Y_LIMIT, FREE_LINE_Y_LIMIT)
 
         angle = random.uniform(0, 2 * math.pi)
-        length = random.randint(30, 60)
+        length = random.randint(MIN_LINE_LENGTH, MAX_LINE_LENGTH)
 
         x2 = x1 + int(length * math.cos(angle))
         y2 = y1 + int(length * math.sin(angle))
@@ -130,7 +126,7 @@ def draw_pattern(canvas, center_x, n, connected):
         line = stimuli.Line(
             start_point=(center_x + x1, y1),
             end_point=(center_x + x2, y2),
-            line_width=2,
+            line_width=LINE_WIDTH,
             colour=BLACK
         )
 
@@ -146,23 +142,23 @@ def run_trial(n, connected, block, reference_side):
 
     # reference always has 12 unconnected dots
     if reference_side == "left":
-        draw_pattern(canvas, -220, 12, 0)
-        draw_pattern(canvas, 220, n, connected)
+        draw_pattern(canvas, LEFT_PANEL_X, REFERENCE_DOTS, 0)
+        draw_pattern(canvas, RIGHT_PANEL_X, n, connected)
     else:
-        draw_pattern(canvas, -220, n, connected)
-        draw_pattern(canvas, 220, 12, 0)
+        draw_pattern(canvas, LEFT_PANEL_X, n, connected)
+        draw_pattern(canvas, RIGHT_PANEL_X, REFERENCE_DOTS, 0)
 
     fixation = stimuli.FixCross(
-        size=(20, 20),
-        line_width=2,
+        size=FIXATION_SIZE,
+        line_width=FIXATION_LINE_WIDTH,
         colour=GREEN
     )
     fixation.present()
     fixation.plot(canvas)
-    exp.clock.wait(random.randint(500, 1000))
+    exp.clock.wait(random.randint(ITI_MIN, ITI_MAX))
     canvas.preload()
     canvas.present()
-    exp.clock.wait(200)
+    exp.clock.wait(STIMULUS_DURATION)
 
     stimuli.BlankScreen(colour=BLACK).present()
 
@@ -174,11 +170,11 @@ def run_trial(n, connected, block, reference_side):
     else:
         answer = "right"
 
-    if n > 12:
+    if n > REFERENCE_DOTS:
         correct_side = (
             "left" if reference_side == "right" else "right"
         )
-    elif n < 12:
+    elif n < REFERENCE_DOTS:
         correct_side = reference_side
     else:
         correct_side = "equal"
@@ -204,26 +200,26 @@ stimuli.TextScreen(
     "Press LEFT or RIGHT arrow to choose the side with MORE dots.\n"
     "Press SPACE to start the practice phase.\n"
 ).present()
-exp.keyboard.wait(keys=[misc.constants.K_SPACE])
+exp.keyboard.wait(keys=[SPACE])
 
 # practice: 30 trials with 9 vs 12 dots, unconnected
-for i in range(30):
+for i in range(PRACTICE_TRIALS):
     side = random.choice(["left", "right"])
-    run_trial(9, 0, "practice", side)
+    run_trial(PRACTICE_DOTS, 0, "practice", side)
 
 stimuli.TextScreen(
     "Practice finished",
     "Press SPACE to start the experiment."
 ).present()
-exp.keyboard.wait(keys=[misc.constants.K_SPACE])
+exp.keyboard.wait(keys=[SPACE])
 
 
 # experiment main loop (5 blocks x 336 trials = 1680 trials)
-for block in range(1, 6):
+for block in range(1, NUM_BLOCKS + 1):
     first_half = []
-    for connected in range(3):
-        for n in range(9, 16):
-            for repetition in range(8):
+    for connected in CONNECTED_LEVELS:
+        for n in DOT_NUMBERS:
+            for repetition in range(REPETITIONS_PER_HALF):
                 side = random.choice(["left", "right"])
                 first_half.append((n, connected, side))
     random.shuffle(first_half)
@@ -238,12 +234,12 @@ for block in range(1, 6):
     for n, connected, side in conditions:
         run_trial(n, connected, block, side)
 
-    if block < 5:
+    if block < NUM_BLOCKS:
         stimuli.TextScreen(
             "Break",
-            f"Block {block} of 5 finished. Press SPACE to continue."
+            f"Block {block} of {NUM_BLOCKS} finished. Press SPACE to continue."
         ).present()
-        exp.keyboard.wait(keys=[misc.constants.K_SPACE])
+        exp.keyboard.wait(keys=[SPACE])
 
 
 # done
@@ -251,5 +247,5 @@ stimuli.TextScreen(
     "Experiment finished",
     "Thank you for participating."
 ).present()
-exp.clock.wait(3000)
+exp.clock.wait(END_SCREEN_DURATION)
 control.end()
