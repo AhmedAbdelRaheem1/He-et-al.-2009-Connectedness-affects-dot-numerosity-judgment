@@ -4,7 +4,12 @@ import math
 from config import *
 
 
-# initializing an experiment
+# initializing an experiment (windowed + no blocking OpenGL to prevent macOS freezes)
+control.defaults.window_mode = True
+control.defaults.window_size = (SCREEN_WIDTH, SCREEN_HEIGHT)
+control.defaults.opengl = 0
+control.defaults.initialise_delay = 0
+
 exp = design.Experiment(name="Connectedness Experiment")
 control.initialize(exp)
 control.start()
@@ -14,7 +19,14 @@ control.start()
 def create_dots(n):
 
     dots = []
+    tries = 0
     while len(dots) < n:
+        tries = tries + 1
+        # restart if dots packed badly 
+        if tries > 500:
+            dots = []
+            tries = 0
+
         # randomizing dots positions
         x = random.randint(-70, 70)
         y = random.randint(-110, 110)
@@ -144,14 +156,14 @@ def run_trial(n, connected, block):
         colour=GREEN
     )
     fixation.present()
-    misc.clock.sleep(500)
+    exp.clock.wait(500)
 
     canvas.present()
-    misc.clock.sleep(200)
+    exp.clock.wait(200)
 
     stimuli.BlankScreen(colour=BLACK).present()
 
-    key, reaction_time = keyboard.wait(
+    key, reaction_time = exp.keyboard.wait(
         keys=[LEFT, RIGHT]
     )
     if key == LEFT:
@@ -179,7 +191,7 @@ def run_trial(n, connected, block):
         reaction_time
     ])
 
-    misc.clock.sleep(random.randint(500, 1000))
+    exp.clock.wait(random.randint(500, 1000))
 
 
 # practice: 30 trials with 9 or 15 dots, unconnected
@@ -208,5 +220,5 @@ stimuli.TextScreen(
     "Experiment finished",
     "Thank you for participating."
 ).present()
-misc.clock.sleep(3000)
+exp.clock.wait(3000)
 control.end()
