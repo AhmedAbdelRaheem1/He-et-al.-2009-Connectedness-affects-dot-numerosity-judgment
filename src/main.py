@@ -69,7 +69,7 @@ def draw_pattern(canvas, center_x, n, connected):
             )
             if 30 <= distance <= 60:
                 pairs.append((i, j))
-                
+
     # fix: randomizing each pair's positions before connection
     random.shuffle(pairs)
 
@@ -119,3 +119,64 @@ def draw_pattern(canvas, center_x, n, connected):
         )
 
         line.plot(canvas)
+
+
+# experimental trial: show fixation cross and dots patterns, then ask the participant and save results
+def run_trial(number, connected, block):
+    canvas = stimuli.Canvas(
+        size=(SCREEN_WIDTH, SCREEN_HEIGHT),
+        colour=BLACK
+    )
+
+    # reference always has 12 unconnected dots
+    reference_side = random.choice(["left", "right"])
+    if reference_side == "left":
+        draw_pattern(canvas, -220, 12, 0)
+        draw_pattern(canvas, 220, number, connected)
+    else:
+        draw_pattern(canvas, -220, number, connected)
+        draw_pattern(canvas, 220, 12, 0)
+
+
+    fixation = stimuli.FixCross(
+        size=(20, 20),
+        line_width=2,
+        colour=GREEN
+    )
+    fixation.present()
+    misc.clock.sleep(500)
+
+    canvas.present()
+    misc.clock.sleep(200)
+
+    stimuli.BlankScreen(colour=BLACK).present()
+
+    key, reaction_time = keyboard.wait(
+        keys=[LEFT, RIGHT]
+    )
+    if key == LEFT:
+        answer = "left"
+    else:
+        answer = "right"
+
+    if number > 12:
+        correct_side = (
+            "left" if reference_side == "right" else "right"
+        )
+    elif number < 12:
+        correct_side = reference_side
+    else:
+        correct_side = "equal"
+
+    correct = answer == correct_side
+    exp.data.add([
+        block,
+        number,
+        connected,
+        reference_side,
+        answer,
+        correct,
+        reaction_time
+    ])
+
+    misc.clock.sleep(random.randint(500, 1000))
