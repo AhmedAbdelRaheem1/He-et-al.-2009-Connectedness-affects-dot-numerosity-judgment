@@ -1,9 +1,14 @@
-from expyriment import io, misc
+from expyriment import misc
 
 # basic settings
-keyboard = io.Keyboard()
 LEFT = misc.constants.K_LEFT
 RIGHT = misc.constants.K_RIGHT
 
-SCREEN_WIDTH = 160
-SCREEN_HEIGHT = 240
+SCREEN_WIDTH = 1024
+SCREEN_HEIGHT = 768
+
+# color
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+GRAY = (200, 200, 200)
+GREEN = (0, 255, 0)
