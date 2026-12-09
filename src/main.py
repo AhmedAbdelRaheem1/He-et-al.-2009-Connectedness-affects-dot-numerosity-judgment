@@ -11,6 +11,10 @@ control.defaults.opengl = 0
 control.defaults.initialise_delay = 0
 
 exp = design.Experiment(name="Connectedness Experiment")
+exp.add_data_variable_names([
+    "block", "n", "connected", "reference_side",
+    "answer", "correct", "chose_test", "reaction_time"
+])
 control.initialize(exp)
 control.start()
 
@@ -134,14 +138,13 @@ def draw_pattern(canvas, center_x, n, connected):
 
 
 # experimental trial: show fixation cross and dots patterns, then ask the participant and save results
-def run_trial(n, connected, block):
+def run_trial(n, connected, block, reference_side):
     canvas = stimuli.Canvas(
         size=(SCREEN_WIDTH, SCREEN_HEIGHT),
         colour=BLACK
     )
 
     # reference always has 12 unconnected dots
-    reference_side = random.choice(["left", "right"])
     if reference_side == "left":
         draw_pattern(canvas, -220, 12, 0)
         draw_pattern(canvas, 220, n, connected)
@@ -149,15 +152,15 @@ def run_trial(n, connected, block):
         draw_pattern(canvas, -220, n, connected)
         draw_pattern(canvas, 220, 12, 0)
 
-
     fixation = stimuli.FixCross(
         size=(20, 20),
         line_width=2,
         colour=GREEN
     )
     fixation.present()
-    exp.clock.wait(500)
-
+    fixation.plot(canvas)
+    exp.clock.wait(random.randint(500, 1000))
+    canvas.preload()
     canvas.present()
     exp.clock.wait(200)
 
@@ -181,6 +184,7 @@ def run_trial(n, connected, block):
         correct_side = "equal"
 
     correct = answer == correct_side
+    chose_test = 1 if answer != reference_side else 0
     exp.data.add([
         block,
         n,
@@ -188,31 +192,58 @@ def run_trial(n, connected, block):
         reference_side,
         answer,
         correct,
+        chose_test,
         reaction_time
     ])
 
-    exp.clock.wait(random.randint(500, 1000))
 
+# instructions
+stimuli.TextScreen(
+    "Instructions",
+    "Keep your eyes on the green cross in the center.\n"
+    "Press LEFT or RIGHT arrow to choose the side with MORE dots.\n"
+    "Press SPACE to start the practice phase.\n"
+).present()
+exp.keyboard.wait(keys=[misc.constants.K_SPACE])
 
-# practice: 30 trials with 9 or 15 dots, unconnected
+# practice: 30 trials with 9 vs 12 dots, unconnected
 for i in range(30):
-    n = random.choice([9, 15])
-    run_trial(n, 0, "practice")
+    side = random.choice(["left", "right"])
+    run_trial(9, 0, "practice", side)
+
+stimuli.TextScreen(
+    "Practice finished",
+    "Press SPACE to start the experiment."
+).present()
+exp.keyboard.wait(keys=[misc.constants.K_SPACE])
 
 
-# experiment main loop
+# experiment main loop (5 blocks x 336 trials = 1680 trials)
 for block in range(1, 6):
-    conditions = []
+    first_half = []
     for connected in range(3):
         for n in range(9, 16):
-            for repetition in range(80):
-                conditions.append((n, connected))
-    random.shuffle(conditions)
+            for repetition in range(8):
+                side = random.choice(["left", "right"])
+                first_half.append((n, connected, side))
+    random.shuffle(first_half)
 
-    for condition in conditions:
-        n = condition[0]
-        connected = condition[1]
-        run_trial(n, connected, block)
+    second_half = []
+    for n, connected, side in first_half:
+        reversed_side = "right" if side == "left" else "left"
+        second_half.append((n, connected, reversed_side))
+
+    conditions = first_half + second_half
+
+    for n, connected, side in conditions:
+        run_trial(n, connected, block, side)
+
+    if block < 5:
+        stimuli.TextScreen(
+            "Break",
+            f"Block {block} of 5 finished. Press SPACE to continue."
+        ).present()
+        exp.keyboard.wait(keys=[misc.constants.K_SPACE])
 
 
 # done
